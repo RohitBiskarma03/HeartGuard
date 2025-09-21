@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Health Assessment Form - Heart Disease Predictor</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fheartdise6039back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-background min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-surface shadow-base border-b border-secondary-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-xl font-semibold text-text-primary">Heart Disease Predictor</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="health_assessment_form.html" class="bg-primary-50 text-primary px-3 py-2 rounded-lg text-sm font-medium">Assessment</a>
+                        <a href="risk_assessment_results.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">Results</a>
+                        <a href="assessment_history.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">History</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-secondary-600 hover:text-primary p-2 rounded-lg transition-micro" onclick="toggleMobileMenu()">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-surface border-t border-secondary-200">
+                <a href="health_assessment_form.html" class="bg-primary-50 text-primary block px-3 py-2 rounded-lg text-base font-medium">Assessment</a>
+                <a href="risk_assessment_results.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">Results</a>
+                <a href="assessment_history.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header Section -->
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-text-primary mb-4">Heart Disease Risk Assessment</h2>
+            <p class="text-lg text-secondary-600 max-w-2xl mx-auto">
+                Complete this comprehensive health assessment to evaluate your cardiovascular risk factors. 
+                All information is processed securely and privately.
+            </p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between text-sm text-secondary-600 mb-2">
+                <span>Progress</span>
+                <span id="progress-text">0% Complete</span>
+            </div>
+            <div class="w-full bg-secondary-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-primary h-2 rounded-full transition-smooth" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Assessment Form -->
+        <form id="health-assessment-form" class="space-y-8">
+            <!-- Personal Information Section -->
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                    <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                    Personal Information
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Age Input -->
+                    <div>
+                        <label for="age" class="form-label">Age (years)</label>
+                        <input type="number" id="age" name="age" class="form-input" placeholder="Enter your age" min="18" max="120" required oninput="validateField(this); updateProgress()" />
+                        <div id="age-error" class="text-error text-sm mt-1 hidden">Please enter a valid age between 18-120 years</div>
+                    </div>
+                    
+                    <!-- Gender Selection -->
+                    <div>
+                        <label for="gender" class="form-label">Gender</label>
+                        <select id="gender" name="gender" class="form-input" required onchange="validateField(this); updateProgress()">
+                            <option value>Select your gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div id="gender-error" class="text-error text-sm mt-1 hidden">Please select your gender</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cardiovascular Metrics Section -->
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                    <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    Cardiovascular Metrics
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Blood Pressure -->
+                    <div class="md:col-span-2">
+                        <label class="form-label">Blood Pressure (mmHg)</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <input type="number" id="systolic" name="systolic" class="form-input" placeholder="Systolic (120)" min="80" max="250" required oninput="validateField(this); updateProgress()" />
+                                <div class="text-xs text-secondary-500 mt-1">Upper number</div>
+                            </div>
+                            <div>
+                                <input type="number" id="diastolic" name="diastolic" class="form-input" placeholder="Diastolic (80)" min="40" max="150" required oninput="validateField(this); updateProgress()" />
+                                <div class="text-xs text-secondary-500 mt-1">Lower number</div>
+                            </div>
+                        </div>
+                        <div id="bp-error" class="text-error text-sm mt-1 hidden">Please enter valid blood pressure values</div>
+                    </div>
+                    
+                    <!-- Maximum Heart Rate -->
+                    <div>
+                        <label for="max-heart-rate" class="form-label">Maximum Heart Rate (bpm)</label>
+                        <input type="number" id="max-heart-rate" name="maxHeartRate" class="form-input" placeholder="Enter max heart rate" min="60" max="220" required oninput="validateField(this); updateProgress()" />
+                        <div id="max-heart-rate-error" class="text-error text-sm mt-1 hidden">Please enter a valid heart rate (60-220 bpm)</div>
+                    </div>
+                    
+                    <!-- Cholesterol Level -->
+                    <div>
+                        <label for="cholesterol" class="form-label">Cholesterol Level (mg/dL)</label>
+                        <input type="number" id="cholesterol" name="cholesterol" class="form-input" placeholder="Enter cholesterol level" min="100" max="500" required oninput="validateField(this); updateProgress()" />
+                        <div id="cholesterol-error" class="text-error text-sm mt-1 hidden">Please enter a valid cholesterol level (100-500 mg/dL)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Indicators Section -->
+            <div class="card p-6">
+                <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                    <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    Health Indicators
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Blood Sugar Level -->
+                    <div>
+                        <label for="blood-sugar" class="form-label">Fasting Blood Sugar (mg/dL)</label>
+                        <input type="number" id="blood-sugar" name="bloodSugar" class="form-input" placeholder="Enter blood sugar level" min="70" max="400" required oninput="validateField(this); updateProgress()" />
+                        <div id="blood-sugar-error" class="text-error text-sm mt-1 hidden">Please enter a valid blood sugar level (70-400 mg/dL)</div>
+                    </div>
+                    
+                    <!-- Chest Pain Type -->
+                    <div>
+                        <label class="form-label">Chest Pain Type</label>
+                        <div class="space-y-3 mt-2">
+                            <label class="flex items-center">
+                                <input type="radio" name="chestPainType" value="typical" class="text-primary focus:ring-primary-500 mr-3" onchange="validateField(this); updateProgress()" />
+                                <span class="text-sm">Typical Angina</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="chestPainType" value="atypical" class="text-primary focus:ring-primary-500 mr-3" onchange="validateField(this); updateProgress()" />
+                                <span class="text-sm">Atypical Angina</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="chestPainType" value="non-anginal" class="text-primary focus:ring-primary-500 mr-3" onchange="validateField(this); updateProgress()" />
+                                <span class="text-sm">Non-Anginal Pain</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="chestPainType" value="asymptomatic" class="text-primary focus:ring-primary-500 mr-3" onchange="validateField(this); updateProgress()" />
+                                <span class="text-sm">Asymptomatic</span>
+                            </label>
+                        </div>
+                        <div id="chest-pain-error" class="text-error text-sm mt-1 hidden">Please select a chest pain type</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button type="button" onclick="resetForm()" class="px-6 py-3 border border-secondary-300 text-secondary-600 rounded-lg hover:bg-secondary-50 transition-micro font-medium">
+                    Reset Form
+                </button>
+                <button type="submit" id="calculate-btn" class="btn-primary px-8 py-3 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Calculate Risk Assessment
+                </button>
+            </div>
+        </form>
+
+        <!-- Medical Disclaimer -->
+        <div class="mt-12 p-6 bg-warning-50 border border-warning-100 rounded-lg">
+            <div class="flex items-start">
+                <svg class="h-5 w-5 text-warning flex-shrink-0 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <div>
+                    <h4 class="font-semibold text-warning mb-2">Medical Disclaimer</h4>
+                    <p class="text-sm text-warning">
+                        This assessment is for informational purposes only and should not replace professional medical advice. 
+                        Always consult with qualified healthcare providers for proper diagnosis and treatment recommendations.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-surface rounded-lg p-8 max-w-sm mx-4 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <h3 class="text-lg font-semibold text-text-primary mb-2">Analyzing Your Health Data</h3>
+            <p class="text-secondary-600">Processing your assessment using advanced AI models...</p>
+            <div class="mt-4 w-full bg-secondary-200 rounded-full h-2">
+                <div id="loading-progress" class="bg-primary h-2 rounded-full transition-smooth" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form validation and progress tracking
+        let formProgress = 0;
+        const totalFields = 8; // Total required fields
+
+        function validateField(field) {
+            const fieldName = field.name || field.id;
+            const errorElement = document.getElementById(fieldName + '-error') || 
+                                document.getElementById(fieldName.replace(/([A-Z])/g, '-$1').toLowerCase() + '-error') ||
+                                document.getElementById('bp-error');
+            
+            let isValid = true;
+            let errorMessage = '';
+
+            // Field-specific validation
+            switch(fieldName) {
+                case 'age':
+                    isValid = field.value >= 18 && field.value <= 120;
+                    errorMessage = 'Please enter a valid age between 18-120 years';
+                    break;
+                case 'gender':
+                    isValid = field.value !== '';
+                    errorMessage = 'Please select your gender';
+                    break;
+                case 'systolic':
+                case 'diastolic':
+                    const systolic = document.getElementById('systolic').value;
+                    const diastolic = document.getElementById('diastolic').value;
+                    isValid = systolic >= 80 && systolic <= 250 && diastolic >= 40 && diastolic <= 150;
+                    errorMessage = 'Please enter valid blood pressure values';
+                    break;
+                case 'maxHeartRate':
+                    isValid = field.value >= 60 && field.value <= 220;
+                    errorMessage = 'Please enter a valid heart rate (60-220 bpm)';
+                    break;
+                case 'cholesterol':
+                    isValid = field.value >= 100 && field.value <= 500;
+                    errorMessage = 'Please enter a valid cholesterol level (100-500 mg/dL)';
+                    break;
+                case 'bloodSugar':
+                    isValid = field.value >= 70 && field.value <= 400;
+                    errorMessage = 'Please enter a valid blood sugar level (70-400 mg/dL)';
+                    break;
+                case 'chestPainType':
+                    isValid = document.querySelector('input[name="chestPainType"]:checked') !== null;
+                    errorMessage = 'Please select a chest pain type';
+                    break;
+            }
+
+            // Show/hide error message
+            if (errorElement) {
+                if (isValid) {
+                    errorElement.classList.add('hidden');
+                    field.classList.remove('border-error');
+                } else {
+                    errorElement.textContent = errorMessage;
+                    errorElement.classList.remove('hidden');
+                    field.classList.add('border-error');
+                }
+            }
+
+            return isValid;
+        }
+
+        function updateProgress() {
+            const form = document.getElementById('health-assessment-form');
+            const formData = new FormData(form);
+            let completedFields = 0;
+
+            // Check each required field
+            const requiredFields = ['age', 'gender', 'systolic', 'diastolic', 'maxHeartRate', 'cholesterol', 'bloodSugar', 'chestPainType'];
+            
+            requiredFields.forEach(field => {
+                if (field === 'chestPainType') {
+                    if (document.querySelector('input[name="chestPainType"]:checked')) {
+                        completedFields++;
+                    }
+                } else if (formData.get(field) && formData.get(field).trim() !== '') {
+                    completedFields++;
+                }
+            });
+
+            const progress = (completedFields / totalFields) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = Math.round(progress) + '% Complete';
+
+            // Enable/disable submit button
+            const submitBtn = document.getElementById('calculate-btn');
+            if (progress === 100) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('health-assessment-form').reset();
+            
+            // Hide all error messages
+            const errorElements = document.querySelectorAll('[id$="-error"]');
+            errorElements.forEach(el => el.classList.add('hidden'));
+            
+            // Remove error styling
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => input.classList.remove('border-error'));
+            
+            // Reset progress
+            updateProgress();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Form submission handler
+        document.getElementById('health-assessment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading overlay
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            
+            // Simulate loading progress
+            let progress = 0;
+            const loadingBar = document.getElementById('loading-progress');
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                loadingBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(loadingInterval);
+                    
+                    // Collect form data
+                    const formData = new FormData(this);
+                    const assessmentData = {
+                        age: formData.get('age'),
+                        gender: formData.get('gender'),
+                        systolic: formData.get('systolic'),
+                        diastolic: formData.get('diastolic'),
+                        maxHeartRate: formData.get('maxHeartRate'),
+                        cholesterol: formData.get('cholesterol'),
+                        bloodSugar: formData.get('bloodSugar'),
+                        chestPainType: formData.get('chestPainType'),
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    // Store data in localStorage for results page
+                    localStorage.setItem('currentAssessment', JSON.stringify(assessmentData));
+                    
+                    // Redirect to results page
+                    setTimeout(() => {
+                        window.location.href = 'risk_assessment_results.html';
+                    }, 500);
+                }
+            }, 100);
+        });
+
+        // Initialize progress on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

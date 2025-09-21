@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Risk Assessment Results - Heart Disease Predictor</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fheartdise6039back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-background min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-surface shadow-base border-b border-secondary-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-xl font-semibold text-text-primary">Heart Disease Predictor</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="health_assessment_form.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">Assessment</a>
+                        <a href="risk_assessment_results.html" class="bg-primary-50 text-primary px-3 py-2 rounded-lg text-sm font-medium">Results</a>
+                        <a href="assessment_history.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">History</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-secondary-600 hover:text-primary p-2 rounded-lg transition-micro" onclick="toggleMobileMenu()">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-surface border-t border-secondary-200">
+                <a href="health_assessment_form.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">Assessment</a>
+                <a href="risk_assessment_results.html" class="bg-primary-50 text-primary block px-3 py-2 rounded-lg text-base font-medium">Results</a>
+                <a href="assessment_history.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Loading State -->
+        <div id="loading-state" class="text-center py-12">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-6"></div>
+            <h2 class="text-2xl font-semibold text-text-primary mb-2">Analyzing Your Results</h2>
+            <p class="text-secondary-600">Processing your health assessment data...</p>
+        </div>
+
+        <!-- Results Content -->
+        <div id="results-content" class="hidden">
+            <!-- Header Section -->
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-text-primary mb-4">Your Heart Disease Risk Assessment</h2>
+                <p class="text-lg text-secondary-600 max-w-2xl mx-auto">
+                    Based on your health metrics, here's your personalized cardiovascular risk evaluation.
+                </p>
+                <div class="text-sm text-secondary-500 mt-2">
+                    Assessment completed on <span id="assessment-date"></span>
+                </div>
+            </div>
+
+            <!-- Primary Risk Display -->
+            <div class="mb-8">
+                <div id="risk-card" class="card p-8 text-center border-2">
+                    <div class="mb-6">
+                        <div id="risk-icon" class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center">
+                            <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </div>
+                        <h3 id="risk-level" class="text-4xl font-bold mb-2"></h3>
+                        <p id="risk-subtitle" class="text-xl mb-4"></p>
+                        <div class="flex items-center justify-center space-x-4">
+                            <div class="text-center">
+                                <div id="risk-percentage" class="text-3xl font-bold font-data"></div>
+                                <div class="text-sm text-secondary-600">Risk Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Meter -->
+                    <div class="w-full max-w-md mx-auto">
+                        <div class="flex justify-between text-xs text-secondary-600 mb-2">
+                            <span>Low</span>
+                            <span>Medium</span>
+                            <span>High</span>
+                        </div>
+                        <div class="w-full bg-secondary-200 rounded-full h-3 relative overflow-hidden">
+                            <div class="absolute inset-0 flex">
+                                <div class="w-1/3 bg-success"></div>
+                                <div class="w-1/3 bg-warning"></div>
+                                <div class="w-1/3 bg-error"></div>
+                            </div>
+                            <div id="risk-indicator" class="absolute top-0 w-1 h-3 bg-white border-2 border-gray-800 transition-smooth"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Health Metrics Breakdown -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                        <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                        </svg>
+                        Health Metrics Analysis
+                    </h3>
+                    
+                    <div id="metrics-breakdown" class="space-y-4">
+                        <!-- Metrics will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Risk Factors Chart -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                        <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                        </svg>
+                        Risk Factor Contribution
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div id="risk-factors-chart">
+                            <svg id="risk-chart-svg" width="100%" height="200" viewBox="0 0 400 200" class="border border-secondary-200 rounded-lg">
+                                <!-- Chart will be populated by JavaScript -->
+                            </svg>
+                        </div>
+                        <div id="chart-legend" class="flex flex-wrap gap-4 text-sm">
+                            <!-- Legend will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personalized Recommendations -->
+            <div class="card p-6 mb-8">
+                <h3 class="text-xl font-semibold text-text-primary mb-6 flex items-center">
+                    <svg class="h-5 w-5 text-primary mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    Personalized Recommendations
+                </h3>
+                
+                <div id="recommendations" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Recommendations will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                <button onclick="printResults()" class="btn-primary px-6 py-3 flex items-center justify-center">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    Print Results
+                </button>
+                <button onclick="saveResults()" class="px-6 py-3 border border-primary text-primary rounded-lg hover:bg-primary-50 transition-micro font-medium flex items-center justify-center">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                    </svg>
+                    Save Results
+                </button>
+                <button onclick="retakeAssessment()" class="px-6 py-3 border border-secondary-300 text-secondary-600 rounded-lg hover:bg-secondary-50 transition-micro font-medium flex items-center justify-center">
+                    <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Retake Assessment
+                </button>
+            </div>
+
+            <!-- Medical Disclaimer -->
+            <div class="p-6 bg-warning-50 border border-warning-100 rounded-lg">
+                <div class="flex items-start">
+                    <svg class="h-5 w-5 text-warning flex-shrink-0 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-semibold text-warning mb-2">Important Medical Disclaimer</h4>
+                        <p class="text-sm text-warning mb-2">
+                            This assessment is for informational and educational purposes only. It should not be used as a substitute for professional medical advice, diagnosis, or treatment.
+                        </p>
+                        <p class="text-sm text-warning">
+                            Always consult with qualified healthcare providers regarding your cardiovascular health and before making any medical decisions based on these results.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Data State -->
+        <div id="no-data-state" class="hidden text-center py-12">
+            <svg class="h-16 w-16 text-secondary-400 mx-auto mb-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h2 class="text-2xl font-semibold text-text-primary mb-4">No Assessment Data Found</h2>
+            <p class="text-secondary-600 mb-6">
+                It looks like you haven't completed a health assessment yet. Take our comprehensive assessment to get your personalized risk evaluation.
+            </p>
+            <a href="health_assessment_form.html" class="btn-primary inline-flex items-center">
+                <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                Start Assessment
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // Assessment data and results processing
+        let assessmentData = null;
+        let riskResults = null;
+
+        // Risk calculation algorithm
+        function calculateRisk(data) {
+            let riskScore = 0;
+            let factors = [];
+
+            // Age factor (0-25 points)
+            const age = parseInt(data.age);
+            let ageScore = 0;
+            if (age < 30) ageScore = 0;
+            else if (age < 40) ageScore = 5;
+            else if (age < 50) ageScore = 10;
+            else if (age < 60) ageScore = 15;
+            else if (age < 70) ageScore = 20;
+            else ageScore = 25;
+            
+            riskScore += ageScore;
+            factors.push({
+                name: 'Age',
+                value: age + ' years',
+                score: ageScore,
+                maxScore: 25,
+                status: ageScore < 10 ? 'low' : ageScore < 20 ? 'medium' : 'high'
+            });
+
+            // Gender factor (0-10 points)
+            const genderScore = data.gender === 'male' ? 10 : 0;
+            riskScore += genderScore;
+            factors.push({
+                name: 'Gender',
+                value: data.gender.charAt(0).toUpperCase() + data.gender.slice(1),
+                score: genderScore,
+                maxScore: 10,
+                status: genderScore === 0 ? 'low' : 'medium'
+            });
+
+            // Blood pressure factor (0-20 points)
+            const systolic = parseInt(data.systolic);
+            const diastolic = parseInt(data.diastolic);
+            let bpScore = 0;
+            if (systolic >= 140 || diastolic >= 90) bpScore = 20;
+            else if (systolic >= 130 || diastolic >= 80) bpScore = 15;
+            else if (systolic >= 120 || diastolic >= 80) bpScore = 10;
+            else bpScore = 0;
+            
+            riskScore += bpScore;
+            factors.push({
+                name: 'Blood Pressure',
+                value: `${systolic}/${diastolic} mmHg`,
+                score: bpScore,
+                maxScore: 20,
+                status: bpScore < 10 ? 'low' : bpScore < 15 ? 'medium' : 'high'
+            });
+
+            // Cholesterol factor (0-15 points)
+            const cholesterol = parseInt(data.cholesterol);
+            let cholScore = 0;
+            if (cholesterol >= 240) cholScore = 15;
+            else if (cholesterol >= 200) cholScore = 10;
+            else if (cholesterol >= 180) cholScore = 5;
+            else cholScore = 0;
+            
+            riskScore += cholScore;
+            factors.push({
+                name: 'Cholesterol',
+                value: cholesterol + ' mg/dL',
+                score: cholScore,
+                maxScore: 15,
+                status: cholScore < 5 ? 'low' : cholScore < 10 ? 'medium' : 'high'
+            });
+
+            // Blood sugar factor (0-10 points)
+            const bloodSugar = parseInt(data.bloodSugar);
+            let sugarScore = 0;
+            if (bloodSugar >= 126) sugarScore = 10;
+            else if (bloodSugar >= 100) sugarScore = 5;
+            else sugarScore = 0;
+            
+            riskScore += sugarScore;
+            factors.push({
+                name: 'Blood Sugar',
+                value: bloodSugar + ' mg/dL',
+                score: sugarScore,
+                maxScore: 10,
+                status: sugarScore < 5 ? 'low' : 'high'
+            });
+
+            // Chest pain factor (0-15 points)
+            let chestPainScore = 0;
+            switch(data.chestPainType) {
+                case 'typical': chestPainScore = 15; break;
+                case 'atypical': chestPainScore = 10; break;
+                case 'non-anginal': chestPainScore = 5; break;
+                case 'asymptomatic': chestPainScore = 0; break;
+            }
+            
+            riskScore += chestPainScore;
+            factors.push({
+                name: 'Chest Pain Type',
+                value: data.chestPainType.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                score: chestPainScore,
+                maxScore: 15,
+                status: chestPainScore < 5 ? 'low' : chestPainScore < 10 ? 'medium' : 'high'
+            });
+
+            // Heart rate factor (0-5 points)
+            const maxHeartRate = parseInt(data.maxHeartRate);
+            const expectedMaxHR = 220 - age;
+            let hrScore = 0;
+            if (maxHeartRate < expectedMaxHR * 0.7) hrScore = 5;
+            else if (maxHeartRate < expectedMaxHR * 0.8) hrScore = 3;
+            else hrScore = 0;
+            
+            riskScore += hrScore;
+            factors.push({
+                name: 'Max Heart Rate',
+                value: maxHeartRate + ' bpm',
+                score: hrScore,
+                maxScore: 5,
+                status: hrScore < 3 ? 'low' : 'medium'
+            });
+
+            // Calculate percentage and risk level
+            const maxPossibleScore = 100;
+            const riskPercentage = Math.round((riskScore / maxPossibleScore) * 100);
+            
+            let riskLevel, riskColor, riskBg;
+            if (riskPercentage < 30) {
+                riskLevel = 'Low Risk';
+                riskColor = 'text-success';
+                riskBg = 'bg-success-50 border-success-100';
+            } else if (riskPercentage < 60) {
+                riskLevel = 'Medium Risk';
+                riskColor = 'text-warning';
+                riskBg = 'bg-warning-50 border-warning-100';
+            } else {
+                riskLevel = 'High Risk';
+                riskColor = 'text-error';
+                riskBg = 'bg-error-50 border-error-100';
+            }
+
+            return {
+                riskScore,
+                riskPercentage,
+                riskLevel,
+                riskColor,
+                riskBg,
+                factors,
+                recommendations: generateRecommendations(riskLevel, factors)
+            };
+        }
+
+        function generateRecommendations(riskLevel, factors) {
+            const recommendations = [];
+            
+            if (riskLevel === 'Low Risk') {
+                recommendations.push({
+                    icon: '🏃‍♂️',
+                    title: 'Maintain Active Lifestyle',
+                    description: 'Continue regular physical activity with at least 150 minutes of moderate exercise weekly.'
+                });
+                recommendations.push({
+                    icon: '🥗',
+                    title: 'Healthy Diet',
+                    description: 'Keep following a balanced diet rich in fruits, vegetables, and whole grains.'
+                });
+                recommendations.push({
+                    icon: '📅',
+                    title: 'Regular Check-ups',
+                    description: 'Schedule annual health screenings to monitor your cardiovascular health.'
+                });
+            } else if (riskLevel === 'Medium Risk') {
+                recommendations.push({
+                    icon: '👨‍⚕️',
+                    title: 'Consult Healthcare Provider',
+                    description: 'Schedule an appointment to discuss your risk factors and prevention strategies.'
+                });
+                recommendations.push({
+                    icon: '💊',
+                    title: 'Monitor Key Metrics',
+                    description: 'Regular monitoring of blood pressure, cholesterol, and blood sugar levels.'
+                });
+                recommendations.push({
+                    icon: '🚭',
+                    title: 'Lifestyle Modifications',
+                    description: 'Consider stress management, smoking cessation, and weight management programs.'
+                });
+            } else {
+                recommendations.push({
+                    icon: '🚨',
+                    title: 'Immediate Medical Attention',
+                    description: 'Consult with a cardiologist or healthcare provider as soon as possible.'
+                });
+                recommendations.push({
+                    icon: '💉',
+                    title: 'Comprehensive Testing',
+                    description: 'Consider advanced cardiac testing such as stress tests or cardiac imaging.'
+                });
+                recommendations.push({
+                    icon: '📋',
+                    title: 'Treatment Plan',
+                    description: 'Work with your healthcare team to develop a comprehensive treatment and monitoring plan.'
+                });
+            }
+
+            return recommendations;
+        }
+
+        function displayResults(results) {
+            // Update risk card
+            const riskCard = document.getElementById('risk-card');
+            const riskIcon = document.getElementById('risk-icon');
+            const riskLevel = document.getElementById('risk-level');
+            const riskSubtitle = document.getElementById('risk-subtitle');
+            const riskPercentage = document.getElementById('risk-percentage');
+            const riskIndicator = document.getElementById('risk-indicator');
+
+            riskCard.className = `card p-8 text-center border-2 ${results.riskBg}`;
+            riskIcon.className = `w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center ${results.riskBg}`;
+            riskLevel.textContent = results.riskLevel;
+            riskLevel.className = `text-4xl font-bold mb-2 ${results.riskColor}`;
+            riskSubtitle.textContent = 'Cardiovascular Risk Assessment';
+            riskSubtitle.className = `text-xl mb-4 ${results.riskColor}`;
+            riskPercentage.textContent = results.riskPercentage + '%';
+            riskPercentage.className = `text-3xl font-bold font-data ${results.riskColor}`;
+
+            // Position risk indicator
+            const indicatorPosition = (results.riskPercentage / 100) * 100;
+            riskIndicator.style.left = `calc(${indicatorPosition}% - 2px)`;
+
+            // Display metrics breakdown
+            const metricsContainer = document.getElementById('metrics-breakdown');
+            metricsContainer.innerHTML = '';
+            
+            results.factors.forEach(factor => {
+                const statusColor = factor.status === 'low' ? 'text-success' : 
+                                  factor.status === 'medium' ? 'text-warning' : 'text-error';
+                const statusBg = factor.status === 'low' ? 'bg-success-50' : 
+                               factor.status === 'medium' ? 'bg-warning-50' : 'bg-error-50';
+                
+                const metricDiv = document.createElement('div');
+                metricDiv.className = 'flex items-center justify-between p-3 rounded-lg border border-secondary-200';
+                metricDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 rounded-full ${statusBg} mr-3"></div>
+                        <div>
+                            <div class="font-medium text-text-primary">${factor.name}</div>
+                            <div class="text-sm text-secondary-600">${factor.value}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold ${statusColor}">${factor.score}/${factor.maxScore}</div>
+                        <div class="text-xs text-secondary-500">points</div>
+                    </div>
+                `;
+                metricsContainer.appendChild(metricDiv);
+            });
+
+            // Create risk factors chart
+            createRiskChart(results.factors);
+
+            // Display recommendations
+            const recommendationsContainer = document.getElementById('recommendations');
+            recommendationsContainer.innerHTML = '';
+            
+            results.recommendations.forEach(rec => {
+                const recDiv = document.createElement('div');
+                recDiv.className = 'p-4 border border-secondary-200 rounded-lg';
+                recDiv.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="text-2xl mr-3">${rec.icon}</div>
+                        <div>
+                            <h4 class="font-semibold text-text-primary mb-2">${rec.title}</h4>
+                            <p class="text-sm text-secondary-600">${rec.description}</p>
+                        </div>
+                    </div>
+                `;
+                recommendationsContainer.appendChild(recDiv);
+            });
+        }
+
+        function createRiskChart(factors) {
+            const svg = document.getElementById('risk-chart-svg');
+            const legend = document.getElementById('chart-legend');
+            
+            // Clear existing content
+            svg.innerHTML = '';
+            legend.innerHTML = '';
+            
+            const width = 400;
+            const height = 200;
+            const margin = { top: 20, right: 20, bottom: 40, left: 60 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+            
+            // Create bars
+            const barWidth = chartWidth / factors.length;
+            const maxScore = Math.max(...factors.map(f => f.maxScore));
+            
+            factors.forEach((factor, index) => {
+                const barHeight = (factor.score / maxScore) * chartHeight;
+                const x = margin.left + index * barWidth + barWidth * 0.1;
+                const y = margin.top + chartHeight - barHeight;
+                const barColor = factor.status === 'low' ? '#10B981' : 
+                               factor.status === 'medium' ? '#F59E0B' : '#DC2626';
+                
+                // Create bar
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', x);
+                rect.setAttribute('y', y);
+                rect.setAttribute('width', barWidth * 0.8);
+                rect.setAttribute('height', barHeight);
+                rect.setAttribute('fill', barColor);
+                rect.setAttribute('rx', '4');
+                svg.appendChild(rect);
+                
+                // Add score text
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x + barWidth * 0.4);
+                text.setAttribute('y', y - 5);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('font-size', '12');
+                text.setAttribute('fill', '#64748B');
+                text.textContent = factor.score;
+                svg.appendChild(text);
+                
+                // Add factor name
+                const nameText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                nameText.setAttribute('x', x + barWidth * 0.4);
+                nameText.setAttribute('y', margin.top + chartHeight + 15);
+                nameText.setAttribute('text-anchor', 'middle');
+                nameText.setAttribute('font-size', '10');
+                nameText.setAttribute('fill', '#64748B');
+                nameText.textContent = factor.name.split(' ')[0];
+                svg.appendChild(nameText);
+                
+                // Add to legend
+                const legendItem = document.createElement('div');
+                legendItem.className = 'flex items-center';
+                legendItem.innerHTML = `
+                    <div class="w-3 h-3 rounded mr-2" style="background-color: ${barColor}"></div>
+                    <span>${factor.name}</span>
+                `;
+                legend.appendChild(legendItem);
+            });
+            
+            // Add axes
+            const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            xAxis.setAttribute('x1', margin.left);
+            xAxis.setAttribute('y1', margin.top + chartHeight);
+            xAxis.setAttribute('x2', margin.left + chartWidth);
+            xAxis.setAttribute('y2', margin.top + chartHeight);
+            xAxis.setAttribute('stroke', '#E2E8F0');
+            xAxis.setAttribute('stroke-width', '1');
+            svg.appendChild(xAxis);
+            
+            const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            yAxis.setAttribute('x1', margin.left);
+            yAxis.setAttribute('y1', margin.top);
+            yAxis.setAttribute('x2', margin.left);
+            yAxis.setAttribute('y2', margin.top + chartHeight);
+            yAxis.setAttribute('stroke', '#E2E8F0');
+            yAxis.setAttribute('stroke-width', '1');
+            svg.appendChild(yAxis);
+        }
+
+        function printResults() {
+            window.print();
+        }
+
+        function saveResults() {
+            if (riskResults && assessmentData) {
+                const savedResults = JSON.parse(localStorage.getItem('savedAssessments') || '[]');
+                const resultToSave = {
+                    id: Date.now(),
+                    date: new Date().toISOString(),
+                    assessmentData,
+                    results: riskResults
+                };
+                savedResults.push(resultToSave);
+                localStorage.setItem('savedAssessments', JSON.stringify(savedResults));
+                
+                // Show success message
+                alert('Results saved successfully! You can view them in your assessment history.');
+            }
+        }
+
+        function retakeAssessment() {
+            localStorage.removeItem('currentAssessment');
+            window.location.href = 'health_assessment_form.html';
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show loading state initially
+            document.getElementById('loading-state').classList.remove('hidden');
+            
+            // Simulate processing time
+            setTimeout(() => {
+                // Get assessment data from localStorage
+                const storedData = localStorage.getItem('currentAssessment');
+                
+                if (storedData) {
+                    assessmentData = JSON.parse(storedData);
+                    
+                    // Calculate risk
+                    riskResults = calculateRisk(assessmentData);
+                    
+                    // Display results
+                    displayResults(riskResults);
+                    
+                    // Set assessment date
+                    const assessmentDate = new Date(assessmentData.timestamp);
+                    document.getElementById('assessment-date').textContent = 
+                        assessmentDate.toLocaleDateString('en-US', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    
+                    // Hide loading and show results
+                    document.getElementById('loading-state').classList.add('hidden');
+                    document.getElementById('results-content').classList.remove('hidden');
+                } else {
+                    // No data found, show no data state
+                    document.getElementById('loading-state').classList.add('hidden');
+                    document.getElementById('no-data-state').classList.remove('hidden');
+                }
+            }, 2000);
+        });
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>

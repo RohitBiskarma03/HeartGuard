@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assessment History - Heart Disease Predictor</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fheartdise6039back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.8"></script>
+</head>
+<body class="bg-background min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-surface shadow-base border-b border-secondary-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h1 class="text-xl font-semibold text-text-primary">Heart Disease Predictor</h1>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="health_assessment_form.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">Assessment</a>
+                        <a href="risk_assessment_results.html" class="text-secondary-600 hover:text-primary px-3 py-2 rounded-lg text-sm font-medium transition-micro">Results</a>
+                        <a href="assessment_history.html" class="bg-primary-50 text-primary px-3 py-2 rounded-lg text-sm font-medium">History</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-secondary-600 hover:text-primary p-2 rounded-lg transition-micro" onclick="toggleMobileMenu()">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-surface border-t border-secondary-200">
+                <a href="health_assessment_form.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">Assessment</a>
+                <a href="risk_assessment_results.html" class="text-secondary-600 hover:text-primary block px-3 py-2 rounded-lg text-base font-medium transition-micro">Results</a>
+                <a href="assessment_history.html" class="bg-primary-50 text-primary block px-3 py-2 rounded-lg text-base font-medium">History</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header Section -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+            <div>
+                <h2 class="text-3xl font-bold text-text-primary mb-2">Assessment History</h2>
+                <p class="text-lg text-secondary-600">Track your heart disease risk assessments over time</p>
+            </div>
+            <div class="mt-4 lg:mt-0 flex flex-col sm:flex-row gap-3">
+                <button onclick="exportHistory()" class="flex items-center justify-center px-4 py-2 border border-secondary-300 text-secondary-600 rounded-lg hover:bg-secondary-50 transition-micro font-medium">
+                    <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Export History
+                </button>
+                <a href="health_assessment_form.html" class="btn-primary flex items-center justify-center">
+                    <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Assessment
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-lg bg-primary-50">
+                        <svg class="h-6 w-6 text-primary" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 11H7v8h2v-8zm4-4h-2v12h2V7zm4-2h-2v14h2V5z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-secondary-600">Total Assessments</p>
+                        <p class="text-2xl font-bold text-text-primary" id="total-assessments">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-lg bg-accent-50">
+                        <svg class="h-6 w-6 text-accent" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-secondary-600">Latest Risk Level</p>
+                        <p class="text-2xl font-bold" id="latest-risk">-</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-lg bg-warning-50">
+                        <svg class="h-6 w-6 text-warning" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-secondary-600">Risk Trend</p>
+                        <p class="text-2xl font-bold text-text-primary" id="risk-trend">Stable</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="card p-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div>
+                        <label for="date-filter" class="block text-sm font-medium text-text-primary mb-1">Date Range</label>
+                        <select id="date-filter" class="form-input w-full sm:w-auto" onchange="filterAssessments()">
+                            <option value="all">All Time</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 3 Months</option>
+                            <option value="365">Last Year</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="risk-filter" class="block text-sm font-medium text-text-primary mb-1">Risk Level</label>
+                        <select id="risk-filter" class="form-input w-full sm:w-auto" onchange="filterAssessments()">
+                            <option value="all">All Levels</option>
+                            <option value="low">Low Risk</option>
+                            <option value="medium">Medium Risk</option>
+                            <option value="high">High Risk</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button onclick="resetFilters()" class="text-sm text-secondary-600 hover:text-primary transition-micro">
+                        Reset Filters
+                    </button>
+                    <span class="text-secondary-400">|</span>
+                    <span class="text-sm text-secondary-600" id="results-count">0 results</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Visualization -->
+        <div class="card p-6 mb-8">
+            <h3 class="text-lg font-semibold text-text-primary mb-4">Risk Level Trend</h3>
+            <div class="relative h-64 w-full">
+                <svg id="trend-chart" class="w-full h-full" viewBox="0 0 800 200">
+                    <!-- Chart will be dynamically generated -->
+                </svg>
+            </div>
+            <div class="flex justify-center mt-4 space-x-6 text-sm">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-success rounded-full mr-2"></div>
+                    <span class="text-secondary-600">Low Risk</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-warning rounded-full mr-2"></div>
+                    <span class="text-secondary-600">Medium Risk</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-error rounded-full mr-2"></div>
+                    <span class="text-secondary-600">High Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment History List -->
+        <div class="space-y-4" id="history-container">
+            <!-- History items will be dynamically generated -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-12 hidden">
+            <div class="mx-auto h-24 w-24 text-secondary-400 mb-4">
+                <svg fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-medium text-text-primary mb-2">No Assessments Found</h3>
+            <p class="text-secondary-600 mb-6">You haven't completed any heart disease risk assessments yet.</p>
+            <a href="health_assessment_form.html" class="btn-primary inline-flex items-center">
+                <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Take Your First Assessment
+            </a>
+        </div>
+    </main>
+
+    <!-- Assessment Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-surface rounded-lg p-6 max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-text-primary">Assessment Details</h3>
+                <button onclick="closeDetailModal()" class="text-secondary-400 hover:text-secondary-600 transition-micro">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-content">
+                <!-- Modal content will be dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample assessment data - in real app this would come from localStorage or API
+        let assessmentHistory = [
+            {
+                id: 1,
+                date: '2025-01-15',
+                timestamp: '2025-01-15T10:30:00Z',
+                riskLevel: 'low',
+                riskScore: 0.25,
+                age: 35,
+                gender: 'male',
+                systolic: 120,
+                diastolic: 80,
+                cholesterol: 180,
+                maxHeartRate: 185,
+                bloodSugar: 95,
+                chestPainType: 'asymptomatic'
+            },
+            {
+                id: 2,
+                date: '2025-02-20',
+                timestamp: '2025-02-20T14:15:00Z',
+                riskLevel: 'medium',
+                riskScore: 0.55,
+                age: 35,
+                gender: 'male',
+                systolic: 135,
+                diastolic: 85,
+                cholesterol: 220,
+                maxHeartRate: 175,
+                bloodSugar: 110,
+                chestPainType: 'atypical'
+            },
+            {
+                id: 3,
+                date: '2025-03-10',
+                timestamp: '2025-03-10T09:45:00Z',
+                riskLevel: 'low',
+                riskScore: 0.30,
+                age: 35,
+                gender: 'male',
+                systolic: 125,
+                diastolic: 82,
+                cholesterol: 195,
+                maxHeartRate: 180,
+                bloodSugar: 100,
+                chestPainType: 'non-anginal'
+            }
+        ];
+
+        let filteredHistory = [...assessmentHistory];
+
+        function initializePage() {
+            // Load data from localStorage if available
+            const storedHistory = localStorage.getItem('assessmentHistory');
+            if (storedHistory) {
+                assessmentHistory = JSON.parse(storedHistory);
+                filteredHistory = [...assessmentHistory];
+            }
+
+            updateStatistics();
+            renderTrendChart();
+            renderHistoryList();
+            updateResultsCount();
+        }
+
+        function updateStatistics() {
+            document.getElementById('total-assessments').textContent = assessmentHistory.length;
+            
+            if (assessmentHistory.length > 0) {
+                const latest = assessmentHistory[assessmentHistory.length - 1];
+                const latestRiskElement = document.getElementById('latest-risk');
+                latestRiskElement.textContent = latest.riskLevel.charAt(0).toUpperCase() + latest.riskLevel.slice(1);
+                latestRiskElement.className = `text-2xl font-bold ${getRiskColor(latest.riskLevel)}`;
+                
+                // Calculate trend
+                if (assessmentHistory.length >= 2) {
+                    const previous = assessmentHistory[assessmentHistory.length - 2];
+                    const trend = latest.riskScore > previous.riskScore ? 'Increasing' : 
+                                 latest.riskScore < previous.riskScore ? 'Improving' : 'Stable';
+                    document.getElementById('risk-trend').textContent = trend;
+                }
+            }
+        }
+
+        function getRiskColor(riskLevel) {
+            switch(riskLevel) {
+                case 'low': return 'text-success';
+                case 'medium': return 'text-warning';
+                case 'high': return 'text-error';
+                default: return 'text-secondary-600';
+            }
+        }
+
+        function getRiskBadgeClass(riskLevel) {
+            switch(riskLevel) {
+                case 'low': return 'risk-low';
+                case 'medium': return 'risk-medium';
+                case 'high': return 'risk-high';
+                default: return 'bg-secondary-100 text-secondary-600';
+            }
+        }
+
+        function renderTrendChart() {
+            const svg = document.getElementById('trend-chart');
+            svg.innerHTML = '';
+
+            if (assessmentHistory.length === 0) return;
+
+            const width = 800;
+            const height = 200;
+            const padding = 50;
+            const chartWidth = width - 2 * padding;
+            const chartHeight = height - 2 * padding;
+
+            // Create grid lines
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (i * chartHeight / 4);
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', padding);
+                line.setAttribute('y1', y);
+                line.setAttribute('x2', width - padding);
+                line.setAttribute('y2', y);
+                line.setAttribute('stroke', '#E2E8F0');
+                line.setAttribute('stroke-width', '1');
+                svg.appendChild(line);
+            }
+
+            // Plot data points and line
+            const points = assessmentHistory.map((assessment, index) => {
+                const x = padding + (index * chartWidth / Math.max(1, assessmentHistory.length - 1));
+                const y = padding + chartHeight - (assessment.riskScore * chartHeight);
+                return { x, y, assessment };
+            });
+
+            // Draw line
+            if (points.length > 1) {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const pathData = points.reduce((acc, point, index) => {
+                    return acc + (index === 0 ? `M ${point.x} ${point.y}` : ` L ${point.x} ${point.y}`);
+                }, '');
+                path.setAttribute('d', pathData);
+                path.setAttribute('stroke', '#2563EB');
+                path.setAttribute('stroke-width', '2');
+                path.setAttribute('fill', 'none');
+                svg.appendChild(path);
+            }
+
+            // Draw points
+            points.forEach(point => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', point.x);
+                circle.setAttribute('cy', point.y);
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', getPointColor(point.assessment.riskLevel));
+                circle.setAttribute('stroke', '#FFFFFF');
+                circle.setAttribute('stroke-width', '2');
+                circle.style.cursor = 'pointer';
+                circle.addEventListener('click', () => showAssessmentDetail(point.assessment));
+                svg.appendChild(circle);
+            });
+
+            // Add labels
+            const labels = ['High', 'Med-High', 'Medium', 'Med-Low', 'Low'];
+            labels.forEach((label, index) => {
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', padding - 10);
+                text.setAttribute('y', padding + (index * chartHeight / 4) + 5);
+                text.setAttribute('text-anchor', 'end');
+                text.setAttribute('font-size', '12');
+                text.setAttribute('fill', '#64748B');
+                text.textContent = label;
+                svg.appendChild(text);
+            });
+        }
+
+        function getPointColor(riskLevel) {
+            switch(riskLevel) {
+                case 'low': return '#10B981';
+                case 'medium': return '#F59E0B';
+                case 'high': return '#DC2626';
+                default: return '#64748B';
+            }
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-container');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filteredHistory.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            container.innerHTML = filteredHistory.map(assessment => `
+                <div class="card p-6 hover:shadow-md transition-smooth">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-3">
+                                <div class="flex items-center">
+                                    <svg class="h-5 w-5 text-secondary-400 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                                    </svg>
+                                    <span class="text-sm text-secondary-600">${formatDate(assessment.date)}</span>
+                                </div>
+                                <div class="ml-4">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskBadgeClass(assessment.riskLevel)}">
+                                        ${assessment.riskLevel.charAt(0).toUpperCase() + assessment.riskLevel.slice(1)} Risk
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                <div>
+                                    <span class="text-secondary-500">Blood Pressure</span>
+                                    <p class="font-medium text-text-primary">${assessment.systolic}/${assessment.diastolic}</p>
+                                </div>
+                                <div>
+                                    <span class="text-secondary-500">Cholesterol</span>
+                                    <p class="font-medium text-text-primary">${assessment.cholesterol} mg/dL</p>
+                                </div>
+                                <div>
+                                    <span class="text-secondary-500">Max Heart Rate</span>
+                                    <p class="font-medium text-text-primary">${assessment.maxHeartRate} bpm</p>
+                                </div>
+                                <div>
+                                    <span class="text-secondary-500">Risk Score</span>
+                                    <p class="font-medium text-text-primary">${(assessment.riskScore * 100).toFixed(1)}%</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 lg:mt-0 lg:ml-6 flex gap-2">
+                            <button onclick="showAssessmentDetail(${JSON.stringify(assessment).replace(/"/g, '&quot;')})" 
+                                    class="flex items-center px-3 py-2 text-sm text-secondary-600 hover:text-primary border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-micro">
+                                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                View Details
+                            </button>
+                            <button onclick="compareAssessment(${assessment.id})" 
+                                    class="flex items-center px-3 py-2 text-sm text-secondary-600 hover:text-primary border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-micro">
+                                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                                Compare
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function showAssessmentDetail(assessment) {
+            const modal = document.getElementById('detail-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-lg font-semibold text-text-primary">Assessment from ${formatDate(assessment.date)}</h4>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getRiskBadgeClass(assessment.riskLevel)} mt-2">
+                                ${assessment.riskLevel.charAt(0).toUpperCase() + assessment.riskLevel.slice(1)} Risk (${(assessment.riskScore * 100).toFixed(1)}%)
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <h5 class="font-semibold text-text-primary">Personal Information</h5>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Age:</span>
+                                    <span class="font-medium">${assessment.age} years</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Gender:</span>
+                                    <span class="font-medium">${assessment.gender.charAt(0).toUpperCase() + assessment.gender.slice(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <h5 class="font-semibold text-text-primary">Cardiovascular Metrics</h5>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Blood Pressure:</span>
+                                    <span class="font-medium">${assessment.systolic}/${assessment.diastolic} mmHg</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Max Heart Rate:</span>
+                                    <span class="font-medium">${assessment.maxHeartRate} bpm</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Cholesterol:</span>
+                                    <span class="font-medium">${assessment.cholesterol} mg/dL</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <h5 class="font-semibold text-text-primary">Health Indicators</h5>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Blood Sugar:</span>
+                                    <span class="font-medium">${assessment.bloodSugar} mg/dL</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Chest Pain Type:</span>
+                                    <span class="font-medium">${assessment.chestPainType.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <h5 class="font-semibold text-text-primary">Risk Analysis</h5>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Risk Score:</span>
+                                    <span class="font-medium">${(assessment.riskScore * 100).toFixed(1)}%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-secondary-600">Risk Level:</span>
+                                    <span class="font-medium ${getRiskColor(assessment.riskLevel)}">${assessment.riskLevel.charAt(0).toUpperCase() + assessment.riskLevel.slice(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end gap-3 pt-4 border-t border-secondary-200">
+                        <button onclick="closeDetailModal()" class="px-4 py-2 text-secondary-600 hover:text-primary transition-micro">
+                            Close
+                        </button>
+                        <button onclick="retakeAssessment(${JSON.stringify(assessment).replace(/"/g, '&quot;')})" class="btn-primary">
+                            Retake Assessment
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function retakeAssessment(assessment) {
+            // Store the assessment data to pre-fill the form
+            localStorage.setItem('prefillAssessment', JSON.stringify(assessment));
+            window.location.href = 'health_assessment_form.html';
+        }
+
+        function compareAssessment(assessmentId) {
+            // In a real app, this would show a comparison view
+            alert('Comparison feature coming soon! This would allow you to compare this assessment with others.');
+        }
+
+        function filterAssessments() {
+            const dateFilter = document.getElementById('date-filter').value;
+            const riskFilter = document.getElementById('risk-filter').value;
+            
+            filteredHistory = assessmentHistory.filter(assessment => {
+                // Date filter
+                if (dateFilter !== 'all') {
+                    const assessmentDate = new Date(assessment.date);
+                    const cutoffDate = new Date();
+                    cutoffDate.setDate(cutoffDate.getDate() - parseInt(dateFilter));
+                    if (assessmentDate < cutoffDate) return false;
+                }
+                
+                // Risk filter
+                if (riskFilter !== 'all' && assessment.riskLevel !== riskFilter) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            renderHistoryList();
+            updateResultsCount();
+        }
+
+        function resetFilters() {
+            document.getElementById('date-filter').value = 'all';
+            document.getElementById('risk-filter').value = 'all';
+            filteredHistory = [...assessmentHistory];
+            renderHistoryList();
+            updateResultsCount();
+        }
+
+        function updateResultsCount() {
+            document.getElementById('results-count').textContent = `${filteredHistory.length} result${filteredHistory.length !== 1 ? 's' : ''}`;
+        }
+
+        function exportHistory() {
+            const csvContent = generateCSV();
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `heart-disease-assessment-history-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function generateCSV() {
+            const headers = ['Date', 'Risk Level', 'Risk Score', 'Age', 'Gender', 'Systolic BP', 'Diastolic BP', 'Cholesterol', 'Max Heart Rate', 'Blood Sugar', 'Chest Pain Type'];
+            const rows = assessmentHistory.map(assessment => [
+                assessment.date,
+                assessment.riskLevel,
+                (assessment.riskScore * 100).toFixed(1) + '%',
+                assessment.age,
+                assessment.gender,
+                assessment.systolic,
+                assessment.diastolic,
+                assessment.cholesterol,
+                assessment.maxHeartRate,
+                assessment.bloodSugar,
+                assessment.chestPainType
+            ]);
+            
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Initialize page on load
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>
